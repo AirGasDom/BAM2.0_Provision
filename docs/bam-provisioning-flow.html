@@ -1,0 +1,214 @@
+<title>BAM 1.0 vs 2.0 Provisioning Flow</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one wide two-lane flowchart, stages as horizontal bands, legend above, checklist + notes below */
+:root{
+  --bg:#f5f7f9; --surface:#ffffff; --band:#eaeef2; --fg:#17212b; --muted:#5a6876; --line:#8796a5;
+  --same-bg:#ffffff; --same-bd:#9aa8b6;
+  --chg-bg:#fff4dc; --chg-bd:#c98a12;
+  --new-bg:#ddf1ef; --new-bd:#1c8a80;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11171d; --surface:#18212a; --band:#1b252f; --fg:#e4eaf0; --muted:#97a6b4; --line:#6d7e8f;
+  --same-bg:#18212a; --same-bd:#5d6e7f; --chg-bg:#3a2d10; --chg-bd:#e0a43a; --new-bg:#103531; --new-bd:#3fbfb2; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11171d; --surface:#18212a; --band:#1b252f; --fg:#e4eaf0; --muted:#97a6b4; --line:#6d7e8f;
+  --same-bg:#18212a; --same-bd:#5d6e7f; --chg-bg:#3a2d10; --chg-bd:#e0a43a; --new-bg:#103531; --new-bd:#3fbfb2; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.55}
+.wrap{max-width:1000px;margin:0 auto;padding-block:32px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.2;margin:0;font-weight:600;text-wrap:balance}
+h2{font-size:18px;margin:0 0 10px;font-weight:600}
+p{margin:0;max-width:68ch}
+.legend{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:13.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:22px;height:14px;border-radius:3px;border:1.5px solid}
+.sw.same{background:var(--same-bg);border-color:var(--same-bd)}
+.sw.chg{background:var(--chg-bg);border-color:var(--chg-bd)}
+.sw.new{background:var(--new-bg);border-color:var(--new-bd)}
+figure{margin:0;display:grid;gap:12px}
+.scroll{overflow-x:auto;background:var(--surface);border:1px solid var(--band);border-radius:10px;padding:14px}
+svg{display:block;width:100%;min-width:760px;height:auto;color:var(--fg)}
+figcaption{font-size:13.5px;color:var(--muted);max-width:75ch}
+.band{fill:var(--band)}
+.pc{font-family:var(--mono);font-size:11px;letter-spacing:.08em;fill:var(--muted)}
+.pn{font-size:15px;font-weight:600;fill:var(--fg)}
+.pw{font-size:12px;fill:var(--muted)}
+.colh{font-size:17px;font-weight:600;fill:var(--fg)}
+.colsub{font-size:12px;fill:var(--muted)}
+.n{stroke-width:1.5}
+.n.same{fill:var(--same-bg);stroke:var(--same-bd)}
+.n.chg{fill:var(--chg-bg);stroke:var(--chg-bd)}
+.n.new{fill:var(--new-bg);stroke:var(--new-bd)}
+.nt{font-size:12.5px;fill:var(--fg)}
+.ghost{fill:none;stroke:var(--line);stroke-width:1.2;stroke-dasharray:5 5}
+.gt{font-size:12.5px;font-style:italic;fill:var(--muted)}
+.e{stroke:var(--line);stroke-width:1.4;fill:none}
+.ahp{fill:var(--line)}
+.loop{stroke:var(--chg-bd);stroke-width:1.6;fill:none;stroke-dasharray:6 4}
+.ahc{fill:var(--chg-bd)}
+.lt{font-family:var(--mono);font-size:11.5px;fill:var(--chg-bd);letter-spacing:.04em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+.grid>section{min-width:0}
+ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.checks{list-style:none;padding:0}
+.checks li{display:flex;gap:10px}
+.checks li::before{content:"";flex:none;width:14px;height:14px;margin-top:4px;border:1.5px solid var(--new-bd);border-radius:3px;background:var(--new-bg)}
+code{font-family:var(--mono);font-size:13px}
+.src{font-size:13px;color:var(--muted)}
+</style>
+<div class="wrap">
+<header>
+  <div class="eyebrow">CY26 Q4 · BAM 2.0 provisioning guide</div>
+  <h1>BAM 1.0 vs BAM 2.0 provisioning</h1>
+  <p>BAM 1.0 is one field install and one back-office form per BAM. BAM 2.0 keeps the same tank steps, run once per tank. It adds an ARAM gateway around them: factory setup, mesh joining in the field, gateway alarms and a commissioning check.</p>
+</header>
+<div class="legend" aria-label="Legend">
+  <span><i class="sw same"></i>Same as BAM 1.0</span>
+  <span><i class="sw chg"></i>Changed for BAM 2.0</span>
+  <span><i class="sw new"></i>New in BAM 2.0</span>
+</div>
+<figure>
+  <div class="scroll"><svg viewBox="0 0 920 1222" role="img" aria-label="Side-by-side flowchart: BAM 1.0 provisioning is a field install plus one back-office form per BAM; BAM 2.0 adds a factory stage, gateway and mote steps in the field, gateway setup and alarms in the back office with the BAM asset steps repeated per tank, and a commissioning stage.">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahp"/></marker>
+<marker id="ahl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahc"/></marker></defs>
+<text class="colh" x="315.0" y="24" text-anchor="middle">BAM 1.0</text>
+<text class="colsub" x="315.0" y="42" text-anchor="middle">one BAM, one cell phone, one tank</text>
+<text class="colh" x="695.0" y="24" text-anchor="middle">BAM 2.0 / ARAM</text>
+<text class="colsub" x="695.0" y="42" text-anchor="middle">one ARAM gateway, many BAM 2.0 motes</text>
+<rect class="band" x="0" y="56" width="920" height="280" rx="8"/>
+<text class="pc" x="16" y="82">STAGE 1</text>
+<text class="pn" x="16" y="102">Factory</text>
+<text class="pw" x="16" y="120">Manufacturing</text>
+<rect class="n new" x="530" y="78" width="330" height="36" rx="5"/>
+<text class="nt" x="695.0" y="100.5" text-anchor="middle">Record serial, IMEI, ICCID, MSISDN</text>
+<rect class="n new" x="530" y="128" width="330" height="36" rx="5"/>
+<text class="nt" x="695.0" y="150.5" text-anchor="middle">Flash i.MX93 + NRF5340 · configure HL7810</text>
+<rect class="n new" x="530" y="178" width="330" height="36" rx="5"/>
+<text class="nt" x="695.0" y="200.5" text-anchor="middle">Set SmartMesh network ID + join key</text>
+<rect class="n new" x="530" y="228" width="330" height="36" rx="5"/>
+<text class="nt" x="695.0" y="250.5" text-anchor="middle">Activate SIM · end-of-line test</text>
+<rect class="n new" x="530" y="278" width="330" height="36" rx="5"/>
+<text class="nt" x="695.0" y="300.5" text-anchor="middle">Register gateway “In stock” · print QR label</text>
+<rect class="ghost" x="150" y="78" width="330" height="236" rx="5"/>
+<text class="gt" x="315.0" y="200.0" text-anchor="middle">No factory stage · BAM 1.0 is set up in the field</text>
+<rect class="band" x="0" y="350" width="920" height="230" rx="8"/>
+<text class="pc" x="16" y="376">STAGE 2</text>
+<text class="pn" x="16" y="396">Field install</text>
+<text class="pw" x="16" y="414">FST</text>
+<rect class="n same" x="150" y="372" width="330" height="36" rx="5"/>
+<text class="nt" x="315.0" y="394.5" text-anchor="middle">Install BAM on tank</text>
+<rect class="n new" x="530" y="372" width="330" height="36" rx="5"/>
+<text class="nt" x="695.0" y="394.5" text-anchor="middle">Mount + power ARAM · confirm LTE</text>
+<rect class="n new" x="530" y="422" width="330" height="36" rx="5"/>
+<text class="nt" x="695.0" y="444.5" text-anchor="middle">Join each BAM 2.0 mote to the mesh</text>
+<rect class="n new" x="530" y="472" width="330" height="36" rx="5"/>
+<text class="nt" x="695.0" y="494.5" text-anchor="middle">Map mote → tank · read gauge · photos</text>
+<rect class="n same" x="150" y="522" width="330" height="36" rx="5"/>
+<text class="nt" x="315.0" y="544.5" text-anchor="middle">Submit Telemetry Provisioning Form</text>
+<rect class="n chg" x="530" y="522" width="330" height="36" rx="5"/>
+<text class="nt" x="695.0" y="544.5" text-anchor="middle">Submit ARAM Provisioning Form</text>
+<rect class="band" x="0" y="594" width="920" height="480" rx="8"/>
+<text class="pc" x="16" y="620">STAGE 3</text>
+<text class="pn" x="16" y="640">Back office</text>
+<text class="pw" x="16" y="658">Provisioning team</text>
+<rect class="n same" x="150" y="616" width="330" height="36" rx="5"/>
+<text class="nt" x="315.0" y="638.5" text-anchor="middle">Open form response</text>
+<rect class="n chg" x="530" y="616" width="330" height="36" rx="5"/>
+<text class="nt" x="695.0" y="638.5" text-anchor="middle">Open ARAM form response</text>
+<rect class="n same" x="150" y="666" width="330" height="36" rx="5"/>
+<text class="nt" x="315.0" y="688.5" text-anchor="middle">Verify company + site against ALTO</text>
+<rect class="n same" x="530" y="666" width="330" height="36" rx="5"/>
+<text class="nt" x="695.0" y="688.5" text-anchor="middle">Verify company + site against ALTO</text>
+<rect class="n new" x="530" y="716" width="330" height="36" rx="5"/>
+<text class="nt" x="695.0" y="738.5" text-anchor="middle">Assign ARAM to site · In stock → Installed</text>
+<rect class="n same" x="150" y="766" width="330" height="36" rx="5"/>
+<text class="nt" x="315.0" y="788.5" text-anchor="middle">Asset form · BAM barcode, phone #, CH1/CH2</text>
+<rect class="n chg" x="530" y="766" width="330" height="36" rx="5"/>
+<text class="nt" x="695.0" y="788.5" text-anchor="middle">Asset form · select ARAM + BAM 2.0 mote</text>
+<rect class="n same" x="150" y="816" width="330" height="36" rx="5"/>
+<text class="nt" x="315.0" y="838.5" text-anchor="middle">ALTO · telemetry type BAM or BAM/BUDDY</text>
+<rect class="n chg" x="530" y="816" width="330" height="36" rx="5"/>
+<text class="nt" x="695.0" y="838.5" text-anchor="middle">ALTO · telemetry type “ARAM”</text>
+<rect class="n same" x="150" y="866" width="330" height="36" rx="5"/>
+<text class="nt" x="315.0" y="888.5" text-anchor="middle">Alarms · EDL off for bulk, CO₂ 200/250</text>
+<rect class="n same" x="530" y="866" width="330" height="36" rx="5"/>
+<text class="nt" x="695.0" y="888.5" text-anchor="middle">Alarms · EDL off for bulk, CO₂ 200/250</text>
+<rect class="n same" x="150" y="916" width="330" height="36" rx="5"/>
+<text class="nt" x="315.0" y="938.5" text-anchor="middle">Region + dispatchers</text>
+<rect class="n same" x="530" y="916" width="330" height="36" rx="5"/>
+<text class="nt" x="695.0" y="938.5" text-anchor="middle">Region + dispatchers</text>
+<rect class="n new" x="530" y="966" width="330" height="36" rx="5"/>
+<text class="nt" x="695.0" y="988.5" text-anchor="middle">Gateway-health alarms</text>
+<rect class="n same" x="150" y="1016" width="330" height="36" rx="5"/>
+<text class="nt" x="315.0" y="1038.5" text-anchor="middle">Notification recipients</text>
+<rect class="n chg" x="530" y="1016" width="330" height="36" rx="5"/>
+<text class="nt" x="695.0" y="1038.5" text-anchor="middle">Notification recipients · tank + gateway</text>
+<rect class="band" x="0" y="1088" width="920" height="130" rx="8"/>
+<text class="pc" x="16" y="1114">STAGE 4</text>
+<text class="pn" x="16" y="1134">Completion</text>
+<text class="pw" x="16" y="1152">FST + provisioning</text>
+<rect class="n new" x="530" y="1110" width="330" height="36" rx="5"/>
+<text class="nt" x="695.0" y="1132.5" text-anchor="middle">Commissioning checks (see below)</text>
+<rect class="n same" x="150" y="1160" width="330" height="36" rx="5"/>
+<text class="nt" x="315.0" y="1182.5" text-anchor="middle">Complete provisioning · PDF report</text>
+<rect class="n same" x="530" y="1160" width="330" height="36" rx="5"/>
+<text class="nt" x="695.0" y="1182.5" text-anchor="middle">Sign-off · PDF report</text>
+<line class="e" x1="315.0" y1="408" x2="315.0" y2="519" marker-end="url(#ah)"/>
+<line class="e" x1="315.0" y1="558" x2="315.0" y2="613" marker-end="url(#ah)"/>
+<line class="e" x1="315.0" y1="652" x2="315.0" y2="663" marker-end="url(#ah)"/>
+<line class="e" x1="315.0" y1="702" x2="315.0" y2="763" marker-end="url(#ah)"/>
+<line class="e" x1="315.0" y1="802" x2="315.0" y2="813" marker-end="url(#ah)"/>
+<line class="e" x1="315.0" y1="852" x2="315.0" y2="863" marker-end="url(#ah)"/>
+<line class="e" x1="315.0" y1="902" x2="315.0" y2="913" marker-end="url(#ah)"/>
+<line class="e" x1="315.0" y1="952" x2="315.0" y2="1013" marker-end="url(#ah)"/>
+<line class="e" x1="315.0" y1="1052" x2="315.0" y2="1157" marker-end="url(#ah)"/>
+<line class="e" x1="695.0" y1="114" x2="695.0" y2="125" marker-end="url(#ah)"/>
+<line class="e" x1="695.0" y1="164" x2="695.0" y2="175" marker-end="url(#ah)"/>
+<line class="e" x1="695.0" y1="214" x2="695.0" y2="225" marker-end="url(#ah)"/>
+<line class="e" x1="695.0" y1="264" x2="695.0" y2="275" marker-end="url(#ah)"/>
+<line class="e" x1="695.0" y1="314" x2="695.0" y2="369" marker-end="url(#ah)"/>
+<line class="e" x1="695.0" y1="408" x2="695.0" y2="419" marker-end="url(#ah)"/>
+<line class="e" x1="695.0" y1="458" x2="695.0" y2="469" marker-end="url(#ah)"/>
+<line class="e" x1="695.0" y1="508" x2="695.0" y2="519" marker-end="url(#ah)"/>
+<line class="e" x1="695.0" y1="558" x2="695.0" y2="613" marker-end="url(#ah)"/>
+<line class="e" x1="695.0" y1="652" x2="695.0" y2="663" marker-end="url(#ah)"/>
+<line class="e" x1="695.0" y1="702" x2="695.0" y2="713" marker-end="url(#ah)"/>
+<line class="e" x1="695.0" y1="752" x2="695.0" y2="763" marker-end="url(#ah)"/>
+<line class="e" x1="695.0" y1="802" x2="695.0" y2="813" marker-end="url(#ah)"/>
+<line class="e" x1="695.0" y1="852" x2="695.0" y2="863" marker-end="url(#ah)"/>
+<line class="e" x1="695.0" y1="902" x2="695.0" y2="913" marker-end="url(#ah)"/>
+<line class="e" x1="695.0" y1="952" x2="695.0" y2="963" marker-end="url(#ah)"/>
+<line class="e" x1="695.0" y1="1002" x2="695.0" y2="1013" marker-end="url(#ah)"/>
+<line class="e" x1="695.0" y1="1052" x2="695.0" y2="1107" marker-end="url(#ah)"/>
+<line class="e" x1="695.0" y1="1146" x2="695.0" y2="1157" marker-end="url(#ah)"/>
+<path class="loop" d="M860 934.0 H884 V784.0 H864" marker-end="url(#ahl)"/>
+<text class="lt" transform="translate(900 859.0) rotate(90)" text-anchor="middle">repeat per tank</text></svg></div>
+  <figcaption>Rows line up the matching steps. Grey boxes on the BAM 2.0 side are BAM 1.0 steps reused unchanged. The bracket shows the part of the BAM 1.0 asset form that now runs once for each tank on the ARAM.</figcaption>
+</figure>
+<div class="grid">
+  <section>
+    <h2>Stage 4 commissioning checks</h2>
+    <ul class="checks">
+      <li>Gateway online and checking in on its primary backhaul</li>
+      <li>LTE signal at or above the minimum RSRP (threshold TBD)</li>
+      <li>Every BAM 2.0 mote on the form has joined the ARAM's SmartMesh network and is reporting</li>
+      <li>Each tank's dashboard level matches the gauge reading on the form, within tolerance</li>
+    </ul>
+  </section>
+  <section>
+    <h2>What replaces what</h2>
+    <ul>
+      <li>BAM barcode + cell phone # → ARAM serial (QR scan) + BAM 2.0 mote ID</li>
+      <li>CH1 / CH2 selection → dropped: one BAM 2.0 per tank</li>
+      <li>Telemetry type BAM or BAM/BUDDY → new <code>ARAM</code> type in ALTO</li>
+      <li>Every mote must use its ARAM's network ID and join key; each ARAM on a site needs a unique network ID</li>
+    </ul>
+  </section>
+</div>
+<p class="src">Sources: <code>docs/reference/BAMProvisioning.docx</code>, BAM Standard Provisioning Guide v4.15.0, <code>docs/reference/ARAM_Provisioning_SOP.doc</code> (draft, Oct 12 2026), <code>docs/BAM20_Provion_SOP.docx</code>.</p>
+</div>
