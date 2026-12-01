@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  BAM2 Telemetry System - architecture diagram
+  Editable source for the figure in BAM2_Telemetry_System_v3.docx (word/media/image1.png).
+
+  Editing tips:
+    * Colours, fonts and sizes are all in the <style> block below.
+    * Each box is a <g id="..."> group: move it with the transform="translate(x,y)" on the group.
+      Text inside a group is positioned relative to the box's top-left corner.
+    * Arrows are plain <path> elements in the "connectors" group; update their coordinates if you move boxes.
+    * Canvas is 2000 x 2240 units (exports 1:1 to a 2000 x 2240 px PNG).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="2240" viewBox="0 0 2000 2240">
+  <style>
+    text        { font-family: "Liberation Sans", Arial, Helvetica, sans-serif; fill: #1F2D3A; }
+    .band       { fill: #EDF1F5; }
+    .band-title { font-size: 26px; font-weight: bold; letter-spacing: 1.8px; fill: #2E4453; }
+    .band-sub   { font-size: 23px; fill: #5A6B7A; }
+    .box        { fill: #FFFFFF; stroke: #2E4453; stroke-width: 3; }
+    .box-ok     { fill: #E5F2EF; stroke: #1A8A7A; stroke-width: 3; }
+    .box-err    { fill: #FCEBEA; stroke: #B3221E; stroke-width: 3; }
+    .title      { font-size: 31px; font-weight: bold; }
+    .sub        { font-size: 24px; fill: #3A4A58; }
+    .item       { font-size: 24px; fill: #3A4A58; }
+    .center     { text-anchor: middle; }
+    .right      { text-anchor: end; }
+    .label      { font-size: 24px; }
+    .ok-label   { font-size: 24px; font-weight: bold; fill: #1A8A7A; }
+    .err-label  { font-size: 24px; font-weight: bold; fill: #B3221E; }
+    .example    { font-size: 23px; font-style: italic; fill: #5A6B7A; }
+    .wire       { fill: none; stroke: #2E4453; stroke-width: 3; }
+    .wire-err   { fill: none; stroke: #B3221E; stroke-width: 3; }
+    .box-dev    { fill: #F6F7F9; stroke: #8A97A3; stroke-width: 3; stroke-dasharray: 12 8; }
+    .wire-dev   { fill: none; stroke: #8A97A3; stroke-width: 3; stroke-dasharray: 12 8; }
+    .dev-title  { font-size: 28px; font-weight: bold; fill: #5A6B7A; }
+    .dev-item   { font-size: 22px; fill: #6B7A88; }
+    .dev-tag    { font-size: 22px; font-weight: bold; font-style: italic; fill: #8A6D1F; }
+  </style>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="26" markerHeight="26"
+            markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2E4453"/>
+    </marker>
+    <marker id="arrow-err" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="26" markerHeight="26"
+            markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#B3221E"/>
+    </marker>
+    <marker id="arrow-dev" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="26" markerHeight="26"
+            markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8A97A3"/>
+    </marker>
+  </defs>
+
+  <rect width="2000" height="2240" fill="#FFFFFF"/>
+
+  <!-- ===================== BANDS ===================== -->
+  <g id="band-1-customer-site">
+    <rect class="band" x="0" y="0" width="2000" height="700" rx="24"/>
+    <text class="band-title" x="40" y="56">1 · CUSTOMER SITE</text>
+    <text class="band-sub"   x="40" y="92">Telemetry acquisition and edge processing</text>
+  </g>
+  <g id="band-2-transport">
+    <rect class="band" x="0" y="728" width="2000" height="660" rx="24"/>
+    <text class="band-title" x="40" y="784">2 · TRANSPORT AND INGESTION</text>
+    <text class="band-sub"   x="40" y="820">Secure HTTPS / REST</text>
+  </g>
+  <g id="band-3-processing">
+    <rect class="band" x="0" y="1416" width="2000" height="824" rx="24"/>
+    <text class="band-title" x="40" y="1472">3 · PROCESSING AND PERSISTENCE</text>
+    <text class="band-sub"   x="40" y="1508">Validation and partitioned storage</text>
+  </g>
+
+  <!-- ===================== CONNECTORS ===================== -->
+  <g id="connectors">
+    <!-- mote -> ARAM gateway -->
+    <path class="wire" d="M1000,380 V492" marker-end="url(#arrow)"/>
+    <text class="label" x="1030" y="445">SmartMesh IP (TSCH, 2.4 GHz) · &lt;1% duty cycle</text>
+
+    <!-- ARAM -> Internet -->
+    <path class="wire" d="M1000,672 V840" marker-end="url(#arrow)"/>
+    <text class="label" x="1030" y="766">HTTPS REST · port 443 · TLS 1.3</text>
+
+    <!-- Internet -> production endpoints (ACS or IoT4Bos) -> Validation -->
+    <path class="wire" d="M1000,932 V970 H710 V1004"  marker-end="url(#arrow)"/>
+    <path class="wire" d="M1000,970 H1290 V1004"      marker-end="url(#arrow)"/>
+    <path class="wire" d="M710,1150 V1250 H1000 V1536" marker-end="url(#arrow)"/>
+    <path class="wire" d="M1290,1150 V1250 H1000"/>
+
+    <!-- Development-only path (BamProdTest) -->
+    <path class="wire-dev" d="M710,970 H240 V1004" marker-end="url(#arrow-dev)"/>
+    <path class="wire-dev" d="M240,1170 V1250 H710"/>
+
+    <!-- Validation branches -->
+    <path class="wire"     d="M800,1700 V1760 H500 V1860"   marker-end="url(#arrow)"/>
+    <path class="wire-err" d="M1200,1700 V1760 H1500 V1860" marker-end="url(#arrow-err)"/>
+
+    <text class="ok-label right" x="430" y="1796">Valid timestamp</text>
+    <text class="example right"  x="430" y="1829">e.g. Nov 10, 2026</text>
+    <text class="err-label"      x="1540" y="1796">Invalid / epoch date</text>
+    <text class="example"        x="1540" y="1829">e.g. 12/31/1969</text>
+  </g>
+
+  <!-- ===================== BAND 1 BOXES ===================== -->
+  <g id="box-bam2-mote" transform="translate(670,140)">
+    <rect class="box" width="660" height="240" rx="14"/>
+    <text class="title" x="40" y="51">BAM2 sensor mote</text>
+    <text class="sub"   x="40" y="91">LTC5800-IPM · FreeRTOS · nRF52</text>
+    <text class="item"  x="40" y="135">• Liquid level (P1/P2)</text>
+    <text class="item"  x="40" y="171">• Head pressure (S1)</text>
+    <text class="item"  x="40" y="207">• Internal temperature / humidity</text>
+  </g>
+
+  <g id="box-aram-gateway" transform="translate(660,496)">
+    <rect class="box" width="680" height="176" rx="14"/>
+    <text class="title" x="40" y="51">ARAM gateway</text>
+    <text class="item"  x="40" y="91">• Collects and stores readouts</text>
+    <text class="item"  x="40" y="125">• Formats Airgas frame (0xA0 / 0xA1)</text>
+    <text class="item"  x="40" y="159">• Manages RESTful payload pool</text>
+  </g>
+
+  <!-- ===================== BAND 2 BOXES ===================== -->
+  <g id="box-internet" transform="translate(720,844)">
+    <rect class="box" width="560" height="88" rx="14"/>
+    <text class="title center" x="280" y="55">Internet / WAN</text>
+  </g>
+
+  <g id="box-acs" transform="translate(480,1008)">
+    <rect class="box" width="460" height="142" rx="14"/>
+    <text class="title center" x="230" y="52">ACS</text>
+    <text class="sub center"   x="230" y="90">Airgas Customer Service</text>
+    <text class="item center"  x="230" y="124">Production endpoint</text>
+  </g>
+
+  <g id="box-iot4bos" transform="translate(1060,1008)">
+    <rect class="box" width="460" height="142" rx="14"/>
+    <text class="title center" x="230" y="52">IoT4Bos</text>
+    <text class="sub center"   x="230" y="90">IoT platform</text>
+    <text class="item center"  x="230" y="124">Production endpoint</text>
+  </g>
+
+  <g id="box-bamprodtest-dev" transform="translate(60,1008)">
+    <rect class="box-dev" width="360" height="162" rx="14"/>
+    <text class="dev-title center" x="180" y="48">BamProdTest</text>
+    <text class="dev-tag center"   x="180" y="84">Development only</text>
+    <text class="dev-item center"  x="180" y="118">/api/v1/telemetry</text>
+    <text class="dev-item center"  x="180" y="146">Not used in production</text>
+  </g>
+
+  <!-- ===================== BAND 3 BOXES ===================== -->
+  <g id="box-validation" transform="translate(600,1540)">
+    <rect class="box" width="800" height="160" rx="14"/>
+    <text class="title" x="40" y="51">Payload validation engine</text>
+    <text class="item"  x="40" y="92">• Parses JSON ("hello", "proc", "diag")</text>
+    <text class="item"  x="40" y="128">• Checks date ≥ minimum system date</text>
+  </g>
+
+  <g id="box-postgres" transform="translate(120,1864)">
+    <rect class="box-ok" width="760" height="344" rx="14"/>
+    <text class="title" x="40" y="52">Partitioned PostgreSQL DB</text>
+    <text class="sub"   x="40" y="92">Partition key: email_date</text>
+    <text class="item"  x="40" y="140">from_field — mote MAC</text>
+    <text class="item"  x="40" y="176">subject — command type</text>
+    <text class="item"  x="40" y="212">body — formatted CSV</text>
+    <text class="item"  x="40" y="248">email_time — HH:MM:SS</text>
+    <text class="item"  x="40" y="284">email_date — YYYY-MM-DD</text>
+  </g>
+
+  <g id="box-http500" transform="translate(1120,1864)">
+    <rect class="box-err" width="760" height="192" rx="14"/>
+    <text class="title" x="40" y="52">HTTP 500 Internal Server Error</text>
+    <text class="item"  x="40" y="96">• Insert fails: date outside partition range</text>
+    <text class="item"  x="40" y="136">• Firmware date must be verified</text>
+  </g>
+</svg>
